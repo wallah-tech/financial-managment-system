@@ -1,0 +1,32 @@
+# Backend
+__pycache__/
+*.py[cod]
+*$py.class
+backend.db
+fhfms.db
+backend_error.log
+backend_export_debug.log
+venv/
+.venv/
+env/
+
+# Frontend
+node_modules/
+.next/
+out/
+build/
+.env*.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temp/Tests
+token.txt
+test_excel.xlsx
+test_output.xlsx
+test_jwt.py
+simulate_export.py
+test_openpyxl.py
+*.xlsx
+*.csv
