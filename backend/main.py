@@ -77,6 +77,29 @@ async def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends(
 async def read_users_me(current_user: models.User = Depends(auth.get_current_active_user)):
     return current_user
 
+@app.put("/auth/me", response_model=schemas.UserResponse)
+async def update_user_me(
+    user_update: schemas.UserUpdate,
+    db: Session = Depends(database.get_db),
+    current_user: models.User = Depends(auth.get_current_active_user)
+):
+    if user_update.username:
+        # Check if username already exists for another user
+        existing_user = db.query(models.User).filter(models.User.username == user_update.username).first()
+        if existing_user and existing_user.id != current_user.id:
+            raise HTTPException(status_code=400, detail="Username already registered")
+        current_user.username = user_update.username
+    
+    if user_update.full_name:
+        current_user.full_name = user_update.full_name
+        
+    if user_update.password:
+        current_user.hashed_password = auth.get_password_hash(user_update.password)
+        
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
 @app.get("/")
 def read_root():
     return {"message": "Welcome to the FHFMS API"}
